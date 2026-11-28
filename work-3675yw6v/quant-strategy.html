@@ -51,7 +51,7 @@
   <div class="tile">
     <div class="label">Backtest Sharpe ratio</div>
     <div class="value">0.99</div>
-    <div class="sub">compared with 0.75 for the benchmark in the 2015–22 design window, assuming cash earns 0%.
+    <div class="sub">compared with 0.75 for the benchmark in the 2015–22 design window, with a risk-free rate of 0%.
       The difference is not statistically significant.</div>
   </div>
   <div class="tile">
@@ -103,12 +103,12 @@
 <h2 id="backtest">Backtest results across <span class="accent">three sample periods</span></h2>
 <p class="lede">Results for the final design in each window. The rules were developed on 2015–22. The
   2023–25 window was examined before the design was final, so it serves as a second look rather than a
-  holdout. The 2005–14 window was opened only after the design was frozen. Sharpe ratios assume that cash
-  earns 0%.</p>
+  holdout. The 2005–14 window was opened only after the design was frozen. Sharpe and Sortino ratios use a
+  risk-free rate of 0%.</p>
 
 <div class="grid g-3-2">
   <section class="panel">
-    <div class="ph">Final design, by window<span class="tag">cash earns 0%</span></div>
+    <div class="ph">Final design, by window<span class="tag">risk-free rate 0%</span></div>
     <div class="pb">
       <div class="tbl-wrap">
         <table class="tbl">
@@ -117,14 +117,21 @@
             <tr><td class="l" colspan="4"><b>Sharpe ratio</b></td></tr>
             <tr><td class="l">Strategy</td><td><b>0.70</b></td><td><b>0.99</b></td><td><b>1.69</b></td></tr>
             <tr><td class="l muted">Benchmark</td><td class="muted">0.64</td><td class="muted">0.75</td><td class="muted">2.04</td></tr>
+            <tr><td class="l muted">PutWrite index</td><td class="muted">0.55</td><td class="muted">0.51</td><td class="muted">1.14</td></tr>
+            <tr><td class="l" colspan="4"><b>Sortino ratio</b></td></tr>
+            <tr><td class="l">Strategy</td><td><b>0.98</b></td><td><b>1.39</b></td><td><b>2.45</b></td></tr>
+            <tr><td class="l muted">PutWrite index</td><td class="muted">0.75</td><td class="muted">0.67</td><td class="muted">1.69</td></tr>
             <tr><td class="l" colspan="4"><b>Maximum drawdown</b></td></tr>
             <tr><td class="l">Strategy</td><td><b>−14.1%</b></td><td><b>−8.3%</b></td><td><b>−6.6%</b></td></tr>
             <tr><td class="l muted">Benchmark</td><td class="muted">−20.9%</td><td class="muted">−11.5%</td><td class="muted">−6.1%</td></tr>
+            <tr><td class="l muted">PutWrite index</td><td class="muted">−37.1%</td><td class="muted">−28.9%</td><td class="muted">−15.1%</td></tr>
             <tr><td class="l muted">SPY</td><td class="muted">−55.2%</td><td class="muted">−33.7%</td><td class="muted">−18.8%</td></tr>
           </tbody>
         </table>
       </div>
     </div>
+    <div class="cap">PutWrite index figures are computed from the index's daily closes over the same dates and
+      with the same formulas as the strategy's.</div>
   </section>
   <section class="panel">
     <div class="ph">Interpretation</div>
@@ -136,6 +143,11 @@
           benchmark's except in 2023–25, when it was about 2.3 percentage points a year lower.</li>
         <li><strong>Comparison with the benchmark.</strong> In 2023–25 the benchmark had both the higher
           Sharpe ratio and the smaller drawdown.</li>
+        <li><strong>Comparison with option selling.</strong> The Cboe S&amp;P 500 PutWrite Index sells
+          one-month at-the-money S&amp;P 500 puts each month, backed by Treasury bills. The strategy had a
+          higher Sharpe ratio than the index in every window and less than half its maximum drawdown. The
+          index had higher annual returns (7.0%, 6.0% and 11.9%, against 3.9%, 4.6% and 8.6%), with two to
+          three times the volatility.</li>
       </ul>
     </div>
   </section>
