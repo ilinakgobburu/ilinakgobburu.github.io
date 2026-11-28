@@ -154,8 +154,10 @@
   <div class="pb prose">
     <ul>
       <li><strong>A recording, not the running app.</strong> The demo's prices, news and scores come from one
-        run on November 27, 2026, and do not change. No language-model key was used for the recording, so the
-        feature chart on the stock pages is empty.</li>
+        run on November 27, 2026, and do not change. The language-model feature chart is filled for 10 of the 50
+        stocks, including AAPL, NVDA and JPM, from each one's 20 latest articles. Groq no longer offers the
+        team's model, Llama 3.1 8B, so these features come from a stand-in, gpt-oss-20b, run with the team's
+        prompt and checks.</li>
       <li><strong>Sample data in the demo account.</strong> Its trades were placed for the demo. The bots
         traded once, on the day of the recording. That day the app's volatility rule flagged a crash regime,
         which moves every bot into an equal-weight portfolio of all 50 stocks, so the VADER, FinBERT and
@@ -166,9 +168,10 @@
       <li><strong>Unfinished parts.</strong> The Reddit filter on the stock pages shows no articles, because
         collecting Reddit posts was never finished. The home page and the stock chart's legend describe a
         sentiment line over the price chart, but the final code draws only the price.</li>
-      <li><strong>One correction in the demo.</strong> The app's research card for the ranking paper showed
+      <li><strong>Two corrections in the demo.</strong> The app's research card for the ranking paper showed
         0.1157, which is the score of a separate volatility model. The demo shows the ranking model's
-        0.0830.</li>
+        0.0830. The feature chart's data listed each article twice, once for each sentiment model, which
+        doubled its article count. The demo keeps each article once, so the averages are unchanged.</li>
     </ul>
   </div>
 </section>
