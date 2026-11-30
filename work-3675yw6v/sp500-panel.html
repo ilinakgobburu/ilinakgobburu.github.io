@@ -38,10 +38,10 @@
     S&amp;P 500 by 5.1 points a year, and volatility forecasts tested only on today's members look better than
     they are.</p>
   <div class="prov">
-    <span>final data built <b>2026-11-21</b></span>
+    <span>final data built <b>2026-11-29</b></span>
     <span>membership <b>1996-01-02</b> to <b>2026-11-04</b></span>
     <span>intraday trades <b>2014-01-02</b> to <b>2026-11-19</b></span>
-    <span>due <b>Dec 1, 2026</b></span>
+    <span>presentation <b>Dec 2, 2026</b></span>
   </div>
 </header>
 
@@ -68,14 +68,15 @@
   </div>
 </div>
 
-<h2 id="why">Why it is needed: <span class="accent">free index lists only know the survivors</span></h2>
+<h2 id="why">Why a <span class="accent">point-in-time</span> list is needed</h2>
 <section class="panel">
   <div class="pb prose">
     <ul>
-      <li><strong>Today's list hides the losers.</strong> Free S&amp;P 500 lists give only today's
-        members. A backtest built on them quietly drops every firm that failed or was acquired, so
-        the strategy looks better than it was.</li>
-      <li><strong>Tickers are not firms.</strong> CCI was Citicorp in 1996 and is Crown Castle today;
+      <li><strong>Free lists hide the firms that left.</strong> Free S&amp;P 500 lists give today's members.
+        The free history of past members has tickers only, with no prices or firm IDs, and folds renamed and
+        merged companies under today's tickers. A backtest built on today's list drops every firm that left,
+        so the strategy looks better than it was.</li>
+      <li><strong>Tickers are not firms.</strong> CCI was Citicorp in 1996 and is Crown Castle today.
         FB became META. A join on ticker either splices two companies together or loses one.</li>
       <li><strong>The free volatility source closed.</strong> The standard free library of daily
         realized volatility closed in 2022, and the closest current one covers only today's large
@@ -102,12 +103,13 @@
   <div class="pb prose">
     <ul>
       <li><strong>Today's list holds only the winners,</strong> firms that grew into the index, so the bias is
-        largest when every stock gets the same weight.</li>
+        largest when every stock gets the same weight. Equal-weighted, today's list returns 17.4% a year against
+        12.3% for the index as it really was.</li>
       <li><strong>It hits volatile stocks hardest.</strong> Today's list adds 12.1 points a year to the most
         volatile fifth of stocks and 0.3 to the least volatile. Standard factor exposures explain only 0.4 of
         the 12.1 points.</li>
-      <li><strong>Leaving is not failing.</strong> Of the 116 firms delisted by 2025, 106 were acquired and
-        10 failed.</li>
+      <li><strong>Leaving is not failing.</strong> Of the 233 firms that left the index since 2016, 108 were
+        later acquired and 10 failed. The rest were removed, mostly for size, and still trade.</li>
       <li><strong>Checked against CRSP.</strong> The free-source membership agrees with CRSP's licensed
         S&amp;P 500 list on all but 92 of 1.27 million stock-days, and the true index's return tracks CRSP's
         to 0.01 basis points a day.</li>
@@ -120,8 +122,8 @@
   <div class="pb prose">
     <p>The project asked whether Wikipedia attention or a firm's place in the correlation network helps
       forecast its volatility. Each group of signals was added in turn to a standard HAR model (past daily,
-      weekly and monthly volatility), refit every month on all members and scored only on later months,
-      2016–2026.</p>
+      weekly and monthly volatility), refit walk-forward on all members (monthly, or quarterly for the
+      combined models) and scored only on later months, 2016–2026.</p>
   </div>
   <div class="pb">
     <div class="tbl-wrap">
@@ -135,26 +137,27 @@
           <tr><td class="l">Macro (VIX, rates)</td><td>−0.1%</td><td>−2.5%</td></tr>
           <tr><td class="l">Wikipedia attention</td><td>0.0%</td><td>−0.1%</td></tr>
           <tr><td class="l">Network position</td><td>−0.2%</td><td>−0.5%</td></tr>
-          <tr><td class="l">Every signal, LASSO</td><td>+19.5%</td><td>+21.5%</td></tr>
+          <tr><td class="l">Broad signals together, LASSO</td><td>+19.5%</td><td>+21.5%</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="pb prose">
-    <p>Lower forecast error than HAR alone (QLIKE loss), so higher is better. Models with every signal are
-      scored through August 2025, where the options data ends.</p>
+    <p>Lower forecast error than HAR alone (QLIKE loss), so higher is better. The combined models leave out
+      attention, which covers 89% of rows, and are scored through August 2025, where the options data ends.</p>
     <ul>
-      <li><strong>Attention and network add nothing.</strong> Neither improved on HAR, alone or on top of
-        options-implied volatility. The useful information was in option prices and the earnings calendar.</li>
+      <li><strong>Attention and network add little or nothing.</strong> Alone, neither improved on HAR. On top
+        of options-implied volatility, attention added about 0.1%, a real but very small gain. The useful
+        information was in option prices and the earnings calendar.</li>
       <li><strong>HAR is hard to beat.</strong> It already cuts forecast error by 18% a day ahead and 21% a
         week ahead against carrying recent volatility forward.</li>
-      <li><strong>The combined model held up in stress.</strong> LASSO with every signal beat HAR in calm
+      <li><strong>The combined model held up in stress.</strong> LASSO with the broad signals beat HAR in calm
         periods, the 2022 rate selloff and the 2023 bank failures. In the COVID crash it helped a day ahead but
         not a week ahead. Gradient boosting with the same signals broke down in COVID because it can't forecast
         outside the range it trained on.</li>
       <li><strong>Survivorship shows up here too.</strong> 233 of the 763 stocks in the index since 2016 have
         left it. They had 34% more variance and were 15% (next day) to 24% (next week) harder to forecast, so
-        testing only on today's members makes HAR look 2.5% to 3.8% better than it is. Most of that comes from
+        testing only on today's members makes HAR look 2.5% to 3.9% better than it is. Most of that comes from
         takeovers. Acquired firms were no more volatile than the rest but much harder to forecast.</li>
       <li><strong>Earnings days matter.</strong> They are 3.2% of stock-days but carry 8.2% of all variance.</li>
     </ul>
@@ -167,16 +170,17 @@
     <div class="ph">For an investor: a volatility-targeted portfolio</div>
     <div class="pb prose">
       <ul>
-        <li><strong>The setup.</strong> Equal weights, a 15% volatility target, rebalanced weekly, 2016–2025,
-          run on the true index and on today's list.</li>
+        <li><strong>The setup.</strong> Equal weights, a 15% volatility target, rebalanced weekly from mid-2016
+          to August 2025, run on the true index and on today's list.</li>
         <li><strong>Today's list flatters it.</strong> With the HAR forecast it returns 12.9% a year against
-          9.8% on the true index (+3.1 points, 95% interval 2.0 to 4.4). $1 million grows to $3.05 million
-          instead of $2.36 million.</li>
+          9.8% on the true index (+3.1 points, 95% interval 2.0 to 4.4), with a Sharpe ratio of 0.79 against
+          0.58. $1 million grows to $3.05 million instead of $2.36 million.</li>
         <li><strong>Most of the gap isn't delistings.</strong> About 2.3 to 2.6 of the 3.1 points come from
           firms that left the index but still trade, mostly removed for size. Dropping only delisted firms
           adds 0.5 points.</li>
         <li><strong>The forecast mattered for risk, not return.</strong> No forecast changed the return
-          detectably. HAR forecast the portfolio's risk better than the naive forecast did.</li>
+          detectably. HAR's risk forecast was better calibrated than the naive one (realized over forecast
+          variance 1.01 against 0.70), and its lower forecast error is clear on three of five start dates.</li>
       </ul>
     </div>
   </section>
@@ -211,20 +215,24 @@
         jumps) for 1.63 million stock-days, and a daily correlation network between firms.</li>
       <li><strong>Bad-print repair.</strong> One trade reported far from the market can fake a large move
         (UNH on 2016-03-17 showed 179 times an outside source's volatility). Suspect windows are pulled again
-        and cleaned with a published filter. Nine stock-days the repair couldn't fix were excluded after a
-        review.</li>
+        and cleaned with a published filter. Eleven stock-days the repair couldn't fix were excluded after two
+        reviews. A second reviewer's sample found many repaired windows were real trades, so the repair count
+        is an upper bound on bad prints.</li>
       <li><strong>Outside checks.</strong> Forty large caps track VOLARE's volatility with a correlation of
-        0.988 over 116,938 stock-days, and their covariances at 0.992. SPY's volatility tracks Oxford-Man's
+        0.988 over 116,937 stock-days, and their covariances at 0.992. SPY's volatility tracks Oxford-Man's
         library at 0.976 over 2,041 days (2014 until it closed in 2022). TAQ closing prices match CRSP's on
-        all 2,834 stock-days checked.</li>
+        all 3,638 closes checked.</li>
       <li><strong>Forecasting signals.</strong> Wikipedia pageviews for 570 of 678 firms, FRED macro series,
         options-implied volatility and earnings dates.</li>
       <li><strong>Tools for users.</strong> A loader that returns the index on any date, and a checker that
         reports how far a backtest's ticker list is from the true index. There is also a fixed volatility
         forecasting benchmark and a Parquet and DuckDB export.</li>
-      <li><strong>One documented SQLite database</strong> of 16 tables, rebuilt from the raw inputs in one
-        step. Over 600 automated tests run on every pull request, on Linux and a Mac. In a planted-bug test
-        they caught 41 of 43 deliberate bugs.</li>
+      <li><strong>One documented SQLite database</strong> of 16 tables. The free-source tables rebuild in one
+        step, and a clean copy with network access blocked rebuilt them identical to the final build. The
+        licensed layers need a WRDS login and separate steps.</li>
+      <li><strong>Tests.</strong> 667 automated tests pass on the full data, and tests run on every pull
+        request on Linux and a Mac. A planted-bug test first caught 35 of 43 deliberate bugs. After tests
+        were added for the gaps, a rerun caught 41.</li>
     </ul>
   </div>
 </section>
@@ -266,8 +274,10 @@
       <li><strong>Coverage.</strong> Realized volatility and the network start in 2014, every other layer in
         2016. Firm IDs before 2016 are unresolved, and 54 segments from 2016 on still have no ID.</li>
       <li><strong>Older tickers.</strong> The free membership file uses today's tickers for some older
-        companies. The three cases since 2016 (Tyco, the old Chubb and Arconic) are fixed; older ones are
-        still folded in.</li>
+        companies. The four cases from 2014 on are fixed, among them Tyco, the old Chubb and the old Allergan.
+        Side-by-side listings that ended before 2010 are still folded in.</li>
+      <li><strong>Trading hours only.</strong> Daily volatility covers 9:30 to 16:00. About a third of a
+        typical stock's daily variance comes overnight, and more than half on earnings report days.</li>
       <li><strong>Earnings dates are treated as known in advance.</strong> Firms announce them weeks ahead,
         but a date that later moved is a small look-ahead.</li>
       <li><strong>The portfolio levels are loose.</strong> Nine years of weekly returns leave wide intervals
@@ -300,7 +310,7 @@
 <p class="reach">For further details or the full analysis, please reach out.</p>
 
 <footer>
-  Team course project, data wrangling, Fall 2026. Figures are from the final data build of 2026-11-21 unless
+  Team course project, data wrangling, Fall 2026. Figures are from the final data build of 2026-11-29 unless
   a date says otherwise.
 </footer>
 
