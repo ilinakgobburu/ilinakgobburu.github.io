@@ -7,6 +7,7 @@
 <title>Simple Rule vs ML</title>
 
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,6 +22,7 @@
     <a href="#results">Results</a>
     <a href="#how">How it was tested</a>
     <a href="#limits">Limits</a>
+    <a href="#part2">Part 2</a>
   </div>
 </nav>
 
@@ -31,7 +33,9 @@
     look, then check against the volatility the stock actually delivered. Four contenders, from simple to
     complex: sell everything, a one-line ratio rule, logistic regression and a shallow random forest. The
     models, the scoring, the pass bar and the rule for which model goes to the final test were all
-    registered before any feature, label or model fit was computed. The final test was then run once.</p>
+    registered before any feature, label or model fit was computed. The final test was then run once.
+    Part 2 reruns a published volatility forecasting study on stock lists free of survivorship bias, a limit
+    Part 1 could not test.</p>
   <div class="prov">
     <span><b>484–494</b> stocks</span>
     <span><b>2017–20</b> development</span>
@@ -40,6 +44,7 @@
   </div>
 </header>
 
+<div class="eyebrow">Part 1 · Picking overpriced options, 2017–23</div>
 <div class="tiles">
   <div class="tile hero">
     <div class="label">The bar the model had to beat</div>
@@ -111,26 +116,184 @@
       <li><strong>Fading edge.</strong> The simple rule scored about half its development size in the final
         test, and only +0.35 in 2023.</li>
       <li><strong>Survivorship.</strong> The stocks are the S&amp;P 500 as of the end of 2023; none of
-        nine departed firms checked had implied vol in the vendor's data.</li>
+        nine departed firms checked had implied vol in the vendor's data. <a href="#part2">Part 2</a> tests
+        survivorship directly on a related question.</li>
       <li><strong>Weak classifiers.</strong> As yes/no predictors the models were weak (AUC 0.50–0.52 in the final test);
         any value is in the ranking's top fifth.</li>
     </ul>
   </div>
 </section>
 
+<h2 id="part2">Part 2. Rerunning a published volatility study <span class="accent">without survivorship bias</span></h2>
+<p class="lede">In Part 1, none of nine departed firms checked had implied vol in the option data, so
+  survivorship could not be tested there. Part 2 tests it on a related question with a
+  <a href="sp500-panel.html">survivorship-free S&amp;P 500 panel</a> built in a team course project. Brini (2026)
+  finds that a time-series foundation model (TTM, used zero-shot) forecasts stock volatility slightly better
+  than Log-HAR, a standard linear model. The paper scores 40 stocks that survived its whole sample, a limit of
+  the free data it uses, which covers only current large caps. Part 2 reruns the paper's own code on stock
+  lists chosen without hindsight.</p>
+<div class="prov">
+  <span><b>3</b> stock lists, up to <b>611</b> stocks</span>
+  <span><b>2019–26</b> scoring window</span>
+  <span>forecasts <b>1, 5 and 22</b> days ahead</span>
+  <span>final run on the <b>Nov 29, 2026</b> data build</span>
+</div>
+
+<div class="tiles" style="margin-top:22px">
+  <div class="tile hero">
+    <div class="label">TTM's edge over Log-HAR</div>
+    <div class="value">1.4–3.1%</div>
+    <div class="sub">lower forecast loss (QLIKE) on every list and horizon. Only 1 of 9 intervals excludes zero,
+      the full index a week ahead.</div>
+  </div>
+  <div class="tile">
+    <div class="label">Survivorship gaps</div>
+    <div class="value">0 of 6</div>
+    <div class="sub">differ from zero. Three compare the paper's 40 stocks with 40 chosen without hindsight,
+      and three compare firms that left the index with firms that stayed.</div>
+  </div>
+  <div class="tile">
+    <div class="label">Averaging the two models</div>
+    <div class="value">1.5–2.5%</div>
+    <div class="sub">lower loss than Log-HAR for an equal-weight mix of TTM and Log-HAR, with every interval
+      above zero.</div>
+  </div>
+  <div class="tile">
+    <div class="label">Replication</div>
+    <div class="value">0.0024</div>
+    <div class="sub">largest gap from the paper's published losses, running its own code unchanged on its own
+      data.</div>
+  </div>
+</div>
+
+<div class="stack" style="margin-top:14px">
+  <div class="grid g-1-1">
+    <section class="panel">
+      <div class="ph">Three stock lists</div>
+      <div class="pb prose">
+        <ul>
+          <li><strong>A. The paper's 40 stocks,</strong> rescored on independent intraday data (TAQ) so that
+            all three lists share one data source.</li>
+          <li><strong>B. The 40 largest U.S. stocks each May</strong> by market value, held from July to June
+            and chosen only from what was known at the time. This is the like-for-like test of hindsight,
+            with 57 stocks over the window.</li>
+          <li><strong>C. Every S&amp;P 500 member on each date,</strong> 611 stocks, including 120 that left
+            the index during the window.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="ph">How it was run</div>
+      <div class="pb prose">
+        <ul>
+          <li><strong>The paper's code, unchanged.</strong> Four of its models (Log-HAR, HAR, TTM and an
+            equal-weight mix of TTM and Log-HAR), refit at every forecast date on a rolling 1,000-day window
+            and scored on the paper's window, January 2019 to January 2026.</li>
+          <li><strong>Reproduced first.</strong> On the paper's own data, the code matches its published
+            losses to within 0.0024.</li>
+          <li><strong>Intervals that allow for market-wide shocks.</strong> Each 95% interval resamples 22-day
+            blocks of dates and stocks together. A first draft resampled stocks only, which made TTM's edge
+            look significant everywhere. Independent reviews caught it before the final run.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="ph">Edge over Log-HAR, percent lower loss</div>
+    <div class="pb">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th class="l">List</th><th>Next day</th><th>Next week</th><th>Next month</th></tr></thead>
+          <tbody>
+            <tr><th class="l" colspan="4">TTM</th></tr>
+            <tr><td class="l">A. The paper's 40</td><td>1.5 <span class="muted">[−0.3, 3.1]</span></td><td>1.4 <span class="muted">[−0.3, 3.2]</span></td><td>3.1 <span class="muted">[−1.3, 6.4]</span></td></tr>
+            <tr><td class="l">B. 40 largest each May</td><td>1.6 <span class="muted">[−0.4, 3.2]</span></td><td>1.6 <span class="muted">[−0.2, 3.5]</span></td><td>1.9 <span class="muted">[−1.8, 5.6]</span></td></tr>
+            <tr><td class="l">C. Every member</td><td>1.4 <span class="muted">[−0.6, 3.2]</span></td><td>2.7 <span class="muted">[0.7, 4.2]</span></td><td>2.2 <span class="muted">[−0.5, 4.9]</span></td></tr>
+            <tr><th class="l" colspan="4">Equal-weight mix of TTM and Log-HAR</th></tr>
+            <tr><td class="l">A. The paper's 40</td><td>2.1 <span class="muted">[1.2, 2.9]</span></td><td>1.5 <span class="muted">[0.7, 2.5]</span></td><td>2.5 <span class="muted">[0.7, 4.3]</span></td></tr>
+            <tr><td class="l">B. 40 largest each May</td><td>2.1 <span class="muted">[1.1, 3.0]</span></td><td>1.6 <span class="muted">[0.6, 2.6]</span></td><td>2.1 <span class="muted">[0.4, 4.2]</span></td></tr>
+            <tr><td class="l">C. Every member</td><td>2.0 <span class="muted">[0.9, 3.1]</span></td><td>2.2 <span class="muted">[1.2, 3.1]</span></td><td>2.1 <span class="muted">[1.0, 3.7]</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cap">QLIKE, the loss the paper uses, averaged over each stock's ratio to Log-HAR. Higher numbers
+        here mean a better forecast. 95% intervals in brackets.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">The survivorship tests, gap in TTM's edge</div>
+    <div class="pb">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th class="l">Comparison</th><th>Next day</th><th>Next week</th><th>Next month</th></tr></thead>
+          <tbody>
+            <tr><td class="l">Paper's 40 minus 40 largest each May</td><td>−0.1 <span class="muted">[−1.1, 1.0]</span></td><td>−0.2 <span class="muted">[−1.2, 1.0]</span></td><td>+1.2 <span class="muted">[−1.5, 3.3]</span></td></tr>
+            <tr><td class="l">Firms that left minus firms that stayed</td><td>+0.5 <span class="muted">[−2.1, 3.4]</span></td><td>+2.2 <span class="muted">[−1.9, 4.8]</span></td><td>+2.4 <span class="muted">[−1.4, 5.5]</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cap">Paired differences in percentage points, with 95% intervals. Firms that left are list C
+        stocks whose last day in the index came before the window ended (120 of the 611).</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">What it shows</div>
+    <div class="pb prose">
+      <ul>
+        <li><strong>Survivorship does not drive the paper's result.</strong> The paper's 40 and the 40 chosen
+          without hindsight give nearly the same edge a day and a week ahead. Firms that left the index show
+          a larger TTM edge than firms that stayed, so the point estimates suggest a survivors-only sample
+          understates TTM's edge, if anything. None of the six gaps is distinguishable from zero.</li>
+        <li><strong>TTM's edge is thin.</strong> On the full index, much of it comes from 2020. Without 2020
+          it falls to 0.4% next day and 1.7% next week, and from 2024 on it is indistinguishable from zero at
+          every horizon. After the paper's own recalibration step (Mincer–Zarnowitz), TTM's edge turns
+          negative a day and a week ahead on every list, as the paper itself reports.</li>
+        <li><strong>Averaging is the steadiest result.</strong> The equal-weight mix beats Log-HAR on all
+          three lists and horizons, and for 94% of the full index's stocks next day. After recalibration its
+          next-day edge shrinks to about 0.3% to 0.4%.</li>
+        <li><strong>Together with Part 1.</strong> In both studies the simple model was hard to beat. Part 1's
+          pre-chosen model trailed the simple rule, and TTM's gain here is small and concentrated in 2020.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph">Limits of Part 2</div>
+    <div class="pb prose">
+      <ul>
+        <li><strong>Different data from the paper.</strong> The lists are scored on realized volatility from
+          TAQ trades, whose loss levels differ from the paper's data. The lists are compared with one another
+          on TAQ, and with the paper through list A and the replication run.</li>
+        <li><strong>Unequal spans.</strong> Lists B and C score some stocks for about a month and others for
+          the whole window. Weighting by forecasts instead of by stocks keeps the edges within about a
+          point.</li>
+        <li><strong>Young firms are left out.</strong> A rolling 1,000-day window never fills for recent
+          listings and spin-offs, so 19 of the 630 planned full-index stocks are not scored.</li>
+        <li><strong>Licensed data.</strong> TAQ and CRSP come through WRDS, so only aggregate results are
+          shown.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
 <div style="height:14px"></div>
 
 <section class="panel">
   <div class="ph">Tools and skills</div>
   <div class="pb card">
-    <div class="tags"><span>logistic regression</span><span>random forest</span><span>walk-forward</span><span>pre-registration</span><span>implied volatility</span><span>Python</span><span>LSEG data</span></div>
+    <div class="tags"><span>logistic regression</span><span>random forest</span><span>walk-forward</span><span>pre-registration</span><span>implied volatility</span><span>Python</span><span>LSEG data</span><span>HAR</span><span>time-series foundation model</span><span>replication</span><span>block bootstrap</span><span>survivorship bias</span><span>WRDS TAQ</span></div>
   </div>
 </section>
 
 <p class="reach">For further details or the full analysis, please reach out.</p>
 
 <footer>
-  Research alongside an algorithmic trading course, Fall 2026. Option data from LSEG.
+  Research alongside an algorithmic trading course, Fall 2026. Option data from LSEG. Part 2 comes from a
+  team data wrangling course project, Fall 2026, and uses the team's survivorship-free S&amp;P 500 panel.
+  Intraday trades (TAQ) and market values (CRSP) via WRDS.
 </footer>
 
 </div>
