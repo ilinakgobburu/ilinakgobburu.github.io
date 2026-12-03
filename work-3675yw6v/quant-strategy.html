@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Multi-Asset Strategy · Live Paper Run</title>
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,6 +22,7 @@
     <a href="#research">Methodology</a>
     <a href="#backtest">Backtest</a>
     <a href="#live">Live run</a>
+    <a href="#outcomes">Outcomes</a>
     <a href="#limits">Limitations</a>
   </div>
 </nav>
@@ -29,15 +31,16 @@
   <div class="eyebrow">Quant trading · Live paper run · Course project, Fall 2026</div>
   <h1>Backtest and live paper-trading evaluation of a <span class="accent">multi-asset strategy</span></h1>
   <p class="lede">This project develops a single portfolio with four components, selected from more than 60
-    strategy and overlay tests whose rules were specified before each test was run. The portfolio is traded on
-    an Interactive Brokers paper (simulated) account from November 2 to December 1, 2026, and is evaluated
+    strategy and overlay tests whose rules were specified before each test was run. The portfolio was traded on
+    an Interactive Brokers paper (simulated) account from November 2 to December 1, 2026, and was evaluated
     against a benchmark of one-third SPY and two-thirds Treasury bills. In the backtests, its main advantage
-    over SPY is a smaller drawdown rather than a higher return.</p>
+    over SPY is a smaller drawdown rather than a higher return. In the live run it finished behind the
+    benchmark but lost less on the days the market fell.</p>
   <div class="prov">
     <span><b>$50M</b> paper (simulated) capital</span>
     <span><b>2005–2025</b> sample</span>
     <span><b>3</b> backtest windows</span>
-    <span><b>21</b> live sessions</span>
+    <span><b>21</b> live sessions, final</span>
   </div>
 </header>
 
@@ -50,9 +53,9 @@
   </div>
   <div class="tile">
     <div class="label">Backtest Sharpe ratio</div>
-    <div class="value">0.99</div>
-    <div class="sub">compared with 0.75 for the benchmark in the 2015–22 design window, with a risk-free rate of 0%.
-      The difference is not statistically significant.</div>
+    <div class="value">0.78</div>
+    <div class="sub">compared with 0.59 for the benchmark in the 2015–22 design window, on returns above
+      Treasury bills. The difference is not statistically significant.</div>
   </div>
   <div class="tile">
     <div class="label">Tests conducted</div>
@@ -60,15 +63,14 @@
     <div class="sub">strategy and overlay tests, each specified before it was run. Most were rejected.</div>
   </div>
   <div class="tile">
-    <div class="label">Live return</div>
-    <div class="value" id="tile-live-value">—</div>
-    <div class="sub" id="tile-live-sub">Return on the paper account since inception. Live figures load with the
-      page.</div>
+    <div class="label">Live return, final</div>
+    <div class="value">−1.19%</div>
+    <div class="sub">from the Nov 2 open to the Dec 1 close, compared with −0.66% for the benchmark and −2.69%
+      for SPY. The sample is too short for conclusions.</div>
   </div>
 </div>
 
 <h2 id="strategy">Strategy design</h2>
-
 <div class="grid g-1-1">
   <section class="panel">
     <div class="ph">Components</div>
@@ -83,6 +85,9 @@
         <li><strong>Crash hedge.</strong> Part of the put premium funds far out-of-the-money puts, which pay off
           only in a severe market decline.</li>
       </ul>
+      <p>Trend takes 20% of the account. The other 80% is split between merger arbitrage and put-writing by
+        inverse volatility, and every sold put is fully secured by Treasury bills. The design targets about 5%
+        volatility a year.</p>
     </div>
   </section>
   <section class="panel" id="research">
@@ -93,6 +98,8 @@
           they were run. Most were rejected.</li>
         <li><strong>Evaluation.</strong> Walk-forward backtests over three windows, with block-bootstrap tests
           of the Sharpe ratio and a Holm correction for multiple testing.</li>
+        <li><strong>Attribution.</strong> A regression on four known risk premia tests whether any return is
+          left over as alpha.</li>
         <li><strong>Execution.</strong> Orders are placed through the Interactive Brokers API on an automated
           schedule, with safeguards for manual recovery.</li>
       </ul>
@@ -103,35 +110,37 @@
 <h2 id="backtest">Backtest results across <span class="accent">three sample periods</span></h2>
 <p class="lede">Results for the final design in each window. The rules were developed on 2015–22. The
   2023–25 window was examined before the design was final, so it serves as a second look rather than a
-  holdout. The 2005–14 window was opened only after the design was frozen. Sharpe and Sortino ratios use a
-  risk-free rate of 0%.</p>
-
+  holdout. The 2005–14 window was opened only after the design was frozen. Sharpe and Sortino ratios use
+  returns above Treasury bills.</p>
 <div class="grid g-3-2">
   <section class="panel">
-    <div class="ph">Final design, by window<span class="tag">risk-free rate 0%</span></div>
+    <div class="ph">Final design, by window<span class="tag">above T-bills</span></div>
     <div class="pb">
       <div class="tbl-wrap">
         <table class="tbl">
           <thead><tr><th class="l">Window</th><th>2005–14</th><th>2015–22</th><th>2023–25</th></tr></thead>
           <tbody>
             <tr><td class="l" colspan="4"><b>Sharpe ratio</b></td></tr>
-            <tr><td class="l">Strategy</td><td><b>0.70</b></td><td><b>0.99</b></td><td><b>1.69</b></td></tr>
-            <tr><td class="l muted">Benchmark</td><td class="muted">0.64</td><td class="muted">0.75</td><td class="muted">2.04</td></tr>
-            <tr><td class="l muted">PutWrite index</td><td class="muted">0.55</td><td class="muted">0.51</td><td class="muted">1.14</td></tr>
+            <tr><td class="l">Strategy</td><td><b>0.42</b></td><td><b>0.78</b></td><td><b>0.68</b></td></tr>
+            <tr><td class="l muted">Benchmark</td><td class="muted">0.39</td><td class="muted">0.59</td><td class="muted">1.07</td></tr>
             <tr><td class="l" colspan="4"><b>Sortino ratio</b></td></tr>
-            <tr><td class="l">Strategy</td><td><b>0.98</b></td><td><b>1.39</b></td><td><b>2.45</b></td></tr>
-            <tr><td class="l muted">PutWrite index</td><td class="muted">0.75</td><td class="muted">0.67</td><td class="muted">1.69</td></tr>
+            <tr><td class="l">Strategy</td><td><b>0.58</b></td><td><b>1.09</b></td><td><b>0.95</b></td></tr>
+            <tr><td class="l muted">Benchmark</td><td class="muted">0.54</td><td class="muted">0.83</td><td class="muted">1.58</td></tr>
             <tr><td class="l" colspan="4"><b>Maximum drawdown</b></td></tr>
             <tr><td class="l">Strategy</td><td><b>−14.1%</b></td><td><b>−8.3%</b></td><td><b>−6.6%</b></td></tr>
             <tr><td class="l muted">Benchmark</td><td class="muted">−20.9%</td><td class="muted">−11.5%</td><td class="muted">−6.1%</td></tr>
             <tr><td class="l muted">PutWrite index</td><td class="muted">−37.1%</td><td class="muted">−28.9%</td><td class="muted">−15.1%</td></tr>
             <tr><td class="l muted">SPY</td><td class="muted">−55.2%</td><td class="muted">−33.7%</td><td class="muted">−18.8%</td></tr>
+            <tr><td class="l" colspan="4"><b>Downside capture</b></td></tr>
+            <tr><td class="l">Strategy</td><td><b>25%</b></td><td><b>20%</b></td><td><b>26%</b></td></tr>
+            <tr><td class="l muted">Benchmark</td><td class="muted">33%</td><td class="muted">33%</td><td class="muted">31%</td></tr>
           </tbody>
         </table>
       </div>
     </div>
-    <div class="cap">PutWrite index figures are computed from the index's daily closes over the same dates and
-      with the same formulas as the strategy's.</div>
+    <div class="cap">Sharpe and Sortino ratios on daily returns above Treasury bills. Downside capture is the
+      average return on days SPY fell, as a share of SPY's. PutWrite index drawdowns are computed from the
+      index's daily closes over the same dates.</div>
   </section>
   <section class="panel">
     <div class="ph">Interpretation</div>
@@ -141,32 +150,154 @@
           including the 2008 financial crisis.</li>
         <li><strong>Returns.</strong> Returns were well below SPY's in every window. Growth was close to the
           benchmark's except in 2023–25, when it was about 2.3 percentage points a year lower.</li>
-        <li><strong>Comparison with the benchmark.</strong> In 2023–25 the benchmark had both the higher
-          Sharpe ratio and the smaller drawdown.</li>
+        <li><strong>Comparison with the benchmark.</strong> The strategy had the higher Sharpe ratio in 2005–14
+          and 2015–22. In 2023–25 the benchmark had both the higher Sharpe ratio and the smaller drawdown.</li>
         <li><strong>Comparison with option selling.</strong> The Cboe S&amp;P 500 PutWrite Index sells
-          one-month at-the-money S&amp;P 500 puts each month, backed by Treasury bills. The strategy had a
-          higher Sharpe ratio than the index in every window and less than half its maximum drawdown. The
-          index had higher annual returns (7.0%, 6.0% and 11.9%, against 3.9%, 4.6% and 8.6%), with two to
-          three times the volatility.</li>
+          one-month at-the-money S&amp;P 500 puts each month, backed by Treasury bills. The strategy had less
+          than half its maximum drawdown in every window. The project computed the index's Sharpe ratio only
+          with a risk-free rate of 0%, and on that basis the strategy's was higher in every window (0.70, 0.99
+          and 1.69, against 0.55, 0.51 and 1.14). The index had higher annual returns (7.0%, 6.0% and 11.9%,
+          against 3.9%, 4.6% and 8.6%), with two to three times the volatility.</li>
       </ul>
     </div>
+  </section>
+</div>
+
+<div class="grid g-1-1" style="margin-top:14px">
+  <section class="panel">
+    <div class="ph">Against an investable fund mix, 2019–25</div>
+    <div class="pb">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th class="l"></th><th>Strategy</th><th>Fund mix</th></tr></thead>
+          <tbody>
+            <tr><td class="l">Return per year</td><td><b>7.0%</b></td><td class="muted">6.6%</td></tr>
+            <tr><td class="l">Volatility</td><td><b>5.2%</b></td><td class="muted">9.4%</td></tr>
+            <tr><td class="l">Sharpe ratio</td><td><b>0.83</b></td><td class="muted">0.45</td></tr>
+            <tr><td class="l">Worst drawdown</td><td><b>−8.3%</b></td><td class="muted">−20.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cap">The same three return sources bought as funds at the strategy's weights: a merger arbitrage
+      ETF (MNA), the PutWrite index and a managed futures ETF (DBMF), May 2019 to August 2025. The strategy is
+      the live design after trading costs. Sharpe ratio above Treasury bills.</div>
+  </section>
+  <section class="panel">
+    <div class="ph">Factor attribution, 2007–25</div>
+    <div class="pb prose">
+      <p>Four known risk premia explain 76% of the variance of the backtest's monthly returns. They are the
+        stock market, put-writing, a crash put and time-series momentum. The remaining alpha is +0.2% a year
+        (t 0.3).</p>
+      <p>The put and trend components loaded on the premia they were built to collect. For merger deals, 77%
+        of the variance is specific to each deal. No component shows significant alpha, so the strategy works
+        as a diversified portfolio of known premia, which suits an in-house allocation or a low-fee fund.</p>
+    </div>
+    <div class="cap">219 monthly excess returns, February 2007 to July 2025, OLS with Newey–West
+      t-statistics. The wheel (below) is not included, since its only backtest covers 2024–25.</div>
   </section>
 </div>
 
 <h2 id="live">Live paper-trading evaluation, <span class="accent">Nov 2 – Dec 1, 2026</span></h2>
 <section class="panel">
   <div class="pb prose">
-    <p id="live-status">The same rules, with one component added during the run (described below), are traded
-      on $50M of paper (simulated) capital for 21 sessions. Live figures load with the page.</p>
-    <p id="live-numbers"></p>
-    <p>Over a few weeks, returns are dominated by noise, so these figures speak more to the reliability of the
-      trading system than to the merit of the strategy. Two changes made during the run are not part of the
-      2005–25 backtest. On Nov 4, after reviewing its 2026 test results, I added a small option-selling
-      component (the wheel, about 10% of the account). From the Nov 23 roll, I raised merger arbitrage to half
-      of the non-trend allocation, above the backtest's 40% cap, although an earlier test had not supported
-      this change.</p>
+    <p>The run is complete. The same rules, with the changes described below, were traded on $50M of paper
+      (simulated) capital from the Nov 2 open to the Dec 1 close, over 21 sessions with 143 trades in 69
+      securities. After the Nov 3 midterm election the VIX fell 4.5 points, its largest post-midterm drop in a
+      study of ten elections. SPY then fell 10.0% from its Nov 4 close to Nov 20, led by AI and chip stocks,
+      and recovered part of the loss by Dec 1.</p>
   </div>
 </section>
+
+<div class="grid g-1-1" style="margin-top:14px">
+  <section class="panel">
+    <div class="ph">Final figures</div>
+    <div class="pb">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th class="l"></th><th>Return</th><th>Max drawdown</th><th>Downside capture</th></tr></thead>
+          <tbody>
+            <tr><td class="l">Strategy</td><td><b>−1.19%</b></td><td><b>−3.69%</b></td><td><b>27%</b></td></tr>
+            <tr><td class="l muted">Benchmark</td><td class="muted">−0.66%</td><td class="muted">−3.25%</td><td class="muted">32%</td></tr>
+            <tr><td class="l muted">Fund mix</td><td class="muted">−1.50%</td><td class="muted">−4.16%</td><td class="muted">39%</td></tr>
+            <tr><td class="l muted">SPY</td><td class="muted">−2.69%</td><td class="muted">−10.04%</td><td class="muted">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cap">From the Nov 2 open ($50M) to the Dec 1 close, with options marked at the closing bid or
+      ask. On days SPY fell, the strategy lost 27% as much as SPY, against 32% for the benchmark, and it also
+      captured less downside than the benchmark in all three backtest windows.</div>
+  </section>
+  <section class="panel">
+    <div class="ph">Profit by component</div>
+    <div class="pb">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th class="l">Component</th><th>Nov 2 – Dec 1</th></tr></thead>
+          <tbody>
+            <tr><td class="l">Merger arbitrage deals</td><td><b>+⁠$216k</b></td></tr>
+            <tr><td class="l">Wheel</td><td><b>+⁠$27k</b></td></tr>
+            <tr><td class="l">Trend futures</td><td>−⁠$23k</td></tr>
+            <tr><td class="l">Crash hedge</td><td>−⁠$54k</td></tr>
+            <tr><td class="l">Index put-writing</td><td>−⁠$759k</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cap">From the weekly reports and the final account reads. Index put-writing is net of the
+      $782k recovered by selling the assigned shares on Nov 23.</div>
+  </section>
+</div>
+
+<div class="grid g-1-1" style="margin-top:14px">
+  <section class="panel" id="outcomes">
+    <div class="ph">Expectations and outcomes</div>
+    <div class="pb prose">
+      <p>The final presentation set out one expectation for each component.</p>
+      <ul>
+        <li><strong>Put-writing, did not hold.</strong> Elevated volatility around the election was expected
+          to pay option sellers well. The first puts were sold on Nov 4 with the VIX at 16.6 and expired on
+          Nov 20 with the VIX at 35.9, all four in the money. The same trade, sold after each of the ten
+          elections from 2006 to 2024, lost at most 1.3% against Treasury bills. In 2026 it lost 6.7%, more
+          than any of the 245 monthly put cycles since 2005.</li>
+        <li><strong>Merger arbitrage, held.</strong> Takeovers were expected to complete regardless of the
+          election. The deal positions returned +1.53% with a worst drawdown of −0.27%, while the merger
+          arbitrage ETF (MNA) lost 0.14%. Of 15 deals, 13 made money, and a higher bid for one target added
+          $141k.</li>
+        <li><strong>Crash hedge, held in part.</strong> The market was expected to carry meaningful downside
+          risk. The S&amp;P 500 fell 10%, short of the roughly 15% drop the crash puts needed. A fast, moderate
+          selloff of this kind, deep enough to hurt the sold puts but not deep enough for the hedge to pay, is
+          the design's weak spot.</li>
+        <li><strong>Trend-following, did not hold.</strong> Post-election repricing was expected to produce
+          persistent trends. Trend lost 0.24% as moves reversed, a common outcome. In the backtest, 78 of 244
+          months lost as much.</li>
+        <li><strong>Wheel, held.</strong> Single-stock put premium was expected to raise the risk-adjusted
+          return. The wheel made $27k and was the only option component in profit.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="ph">Changes from the backtest</div>
+    <div class="pb prose">
+      <p>Over a few weeks, returns are dominated by noise, so these figures speak more to the reliability of
+        the trading system than to the merit of the strategy. Three decisions made for the live run are not
+        part of the 2005–25 backtest.</p>
+      <ul>
+        <li><strong>A short first put cycle.</strong> The backtest sells puts only at the monthly roll, and
+          the first roll fell on Nov 23, for puts expiring after the project ended. To test the put component
+          within the project, I chose before the launch to sell the November contracts partway through their
+          cycle. Missed orders delayed the sale from Nov 2 to Nov 4. Rebuilt from fills and closing quotes,
+          the backtest's calendar and its 40% merger cap would have returned +0.98% over the run.</li>
+        <li><strong>The wheel.</strong> On Nov 4, after reviewing its 2026 test results, I added a small
+          option-selling component (the wheel, about 10% of the account).</li>
+        <li><strong>A larger merger allocation.</strong> From the Nov 23 roll, I raised merger arbitrage to
+          half of the non-trend allocation, above the backtest's 40% cap, although an earlier test had not
+          supported this change.</li>
+      </ul>
+    </div>
+  </section>
+</div>
 
 <h2 id="limits">Limitations</h2>
 <section class="panel">
@@ -177,7 +308,11 @@
         not outperformance.</li>
       <li><strong>Reuse of the 2023–25 window.</strong> This window was examined more than once during
         development, so it is not an untouched holdout sample.</li>
-      <li><strong>Paper trading over a short horizon.</strong> No capital is at risk, simulated fills may
+      <li><strong>Risk above the design.</strong> Live volatility was 10.2% a year, about twice the 5% design,
+        and the daily loss exceeded the backtest's 95% value at risk on 4 of 21 days, against about 1
+        expected. Neither the walk-forward ML volatility forecast (11.4% for SPY over the five days after the
+        Nov 4 sale) nor implied volatility (13.1%) came close to the 37.4% realized.</li>
+      <li><strong>Paper trading over a short horizon.</strong> No capital was at risk, simulated fills may
         differ from actual executions, and 21 sessions are too few to confirm or reject the strategy.</li>
     </ul>
   </div>
@@ -188,51 +323,17 @@
 <section class="panel card">
   <div class="ph">Tools and skills</div>
   <div class="pb">
-    <div class="tags"><span>Python</span><span>Interactive Brokers API</span><span>futures</span><span>options</span><span>merger arbitrage</span><span>walk-forward backtesting</span><span>block bootstrap</span><span>WRDS</span><span>LSEG</span><span>Claude Code</span></div>
+    <div class="tags"><span>Python</span><span>Interactive Brokers API</span><span>futures</span><span>options</span><span>merger arbitrage</span><span>walk-forward backtesting</span><span>block bootstrap</span><span>factor regression</span><span>WRDS</span><span>LSEG</span><span>Claude Code</span></div>
   </div>
 </section>
 
 <p class="reach">For further details or the full analysis, please reach out.</p>
 
 <footer>
-  Individual final project for a FinTech course, Fall 2026. All trading takes place on an Interactive Brokers
-  paper (simulated) account, and no real capital is involved. Live figures become final after the Dec 1 close.
+  Individual final project for a FinTech course, Fall 2026, presented on Dec 3, 2026. All trading took place
+  on an Interactive Brokers paper (simulated) account, and no real capital was involved.
 </footer>
 
 </div>
-
-
-<script>
-// Live numbers: updated by hand from the live-results CSVs (see the note above this script).
-const LIVE = {
-  final: false,            // true after the Dec 1 close
-  asOf: '2026-11-27',      // last close included
-  sessions: 19,
-  plannedSessions: 21,     // Nov 2 – Dec 1, 2026
-  ret:   {strategy: -0.010353, benchmark: -0.009989, spy: -0.036257},   // since the Oct 30 close
-  maxDD: {strategy: -0.036928, benchmark: -0.032641, spy: -0.100416}
-};
-
-(function () {
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const [y, m, d] = LIVE.asOf.split('-').map(Number);
-  const short = MONTHS[m - 1] + ' ' + d;
-  const long = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + short + ', ' + y;
-  const pct = v => { const s = Math.abs(v * 100).toFixed(2); return (s === '0.00' ? '' : v < 0 ? '−' : '+') + s + '%'; };
-  const put = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-  const n = LIVE.sessions + ' of ' + LIVE.plannedSessions + ' sessions';
-
-  put('tile-live-value', pct(LIVE.ret.strategy));
-  put('tile-live-sub', 'Paper account, ' + (LIVE.final ? 'final' : 'through ' + short) + ' (' + n + '). Benchmark ' +
-    pct(LIVE.ret.benchmark) + ', SPY ' + pct(LIVE.ret.spy) + '. The sample is too short for conclusions.');
-  put('live-status', LIVE.final
-    ? 'The run is complete. It covered Nov 2 – Dec 1, 2026, ' + LIVE.sessions + ' sessions on $50M of paper (simulated) capital, and these are the final figures.'
-    : 'The run is in progress on $50M of paper (simulated) capital. Figures are through the ' + long + ' close, after ' + n + '.');
-  put('live-numbers', 'Since the Oct 30 close, the strategy has returned ' + pct(LIVE.ret.strategy) + ', compared with ' +
-    pct(LIVE.ret.benchmark) + ' for the benchmark and ' + pct(LIVE.ret.spy) + ' for SPY. Its maximum drawdown to date is ' +
-    pct(LIVE.maxDD.strategy) + ', compared with ' + pct(LIVE.maxDD.benchmark) + ' and ' + pct(LIVE.maxDD.spy) + '.');
-})();
-</script>
 </body>
 </html>
