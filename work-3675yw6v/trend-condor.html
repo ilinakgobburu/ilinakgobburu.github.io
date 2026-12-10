@@ -7,6 +7,7 @@
 <title>Trend Condor Strategy</title>
 
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,12 +34,14 @@
     loss is capped. This one trades the weekly options of NVIDIA (NVDA), and only in weeks when they look expensive against
     NVDA's own recent volatility. The sold call sits farther out than the sold put. In the headline version, a trigger also hedges the
     direction away once NVDA moves far from the entry. The rules were registered before any of the
-    strategy's results were computed. A second version without the trigger, called tilt only, was picked after seeing the test.</p>
+    strategy's results were computed. A second version without the trigger, called tilt only, was picked after seeing the test.
+    Trackers added later found NVDA's weekly options about fairly priced, so the strategy's edge is the put
+    tilt during NVDA's rise, filtered by the gate, rather than a volatility premium.</p>
   <div class="prov">
     <span>one <b>$100,000</b> book on NVDA</span>
     <span>weekly test <b>Jan 2024 – Oct 2026</b></span>
     <span>a condor in <b>101</b> of the 147 weeks with options</span>
-    <span>forward walk from <b>Nov 30, 2026</b> (expected)</span>
+    <span>forward walk from <b>Nov 30, 2026</b>, code frozen</span>
   </div>
 </header>
 
@@ -51,7 +54,8 @@
   <div class="tile">
     <div class="label">Picked after the test</div>
     <div class="value">1.127</div>
-    <div class="sub">Sharpe ratio of tilt only, the same condor without the trigger. Only the forward walk tests it.</div>
+    <div class="sub">Sharpe ratio of tilt only, the same condor without the trigger. Only the forward walk tests it, and it
+      is the version judged there.</div>
   </div>
   <div class="tile">
     <div class="label">Profit from direction</div>
@@ -61,7 +65,8 @@
   <div class="tile">
     <div class="label">Forward walk</div>
     <div class="value">52 weeks</div>
-    <div class="sub">that have not happened yet, both versions. Not started, 0 weeks scored.</div>
+    <div class="sub">that had not happened yet, from the Nov 30 close, with tilt only judged. No week was
+      scored as of the class page's Dec 3 update.</div>
   </div>
 </div>
 
@@ -127,6 +132,10 @@
       <li><strong>A screen came first.</strong> Each version had to pass a monthly screen on
         six stocks, using data already seen, to enter the weekly test. It needed a Sharpe above 0 in two
         windows, July 2024 to December 2025 and January to October 2026. The headline scored 0.940 and 2.234.</li>
+      <li><strong>A better forecast did not trade better.</strong> A volatility forecast averaging IBM's
+        TTM model with Log-HAR was registered and tested for the gate and the strike choice. It was more accurate
+        than the 21-day realized volatility (mean QLIKE 0.357 against 0.459), but its weekly-test Sharpe was
+        0.818 against 0.987, and it failed the development screen. The strategy keeps the simpler forecast.</li>
     </ul>
   </div>
 </section>
@@ -169,6 +178,10 @@
     </ul>
     <p>This is not a pure volatility bet. It does not forecast direction, but it is designed around NVDA's
       upward drift. In the backtest, most of its profit came from how it handled direction.</p>
+    <p>A later tracker supports this. It sells one put at the condor's put level every Monday and settles it at
+      that week's expiry. Over 112 weeks from July 2024, the put finished in the money in 23 weeks (20.5%),
+      close to the 20% its price implied, and the same put hedged daily with shares lost $2,689. The put made
+      $1,703 in the 76 weeks the gate traded and lost $873 in the 32 weeks it skipped.</p>
   </div>
 </section>
 
@@ -176,16 +189,24 @@
 <section class="panel">
   <div class="pb prose">
     <ul>
-      <li><strong>Not started.</strong> The walk covers 52 weekly entries, starting with the first one after
-        the code freeze. They are expected to run from Nov 30, 2026 to Nov 22, 2027, scoring December 2026 to
-        November 2027. The code is not frozen yet, and 0 weeks are scored.</li>
+      <li><strong>Started.</strong> The code was frozen on Nov 30, 2026, and the walk applies the frozen rules
+        to 52 weekly entries from the Nov 30 close, scoring December 2026 to November 2027. A scheduled job
+        records each week after its expiry. As of the class page's Dec 3 update, the first week was open and no
+        week was scored.</li>
       <li><strong>Registered first.</strong> The walk was registered on November 23, 2026, before any forward
-        week was pulled or computed. The headline and tilt only each run on a fresh $100,000 book with the same
-        code. One amendment the same day, also before any forward week, changed how partial months are
-        scored.</li>
-      <li><strong>The bar.</strong> Each version needs a pooled monthly Sharpe of at least 0.5 at the judged
+        week was pulled or computed, with both versions to be judged. One amendment the same day, also before
+        any forward week, changed how partial months are scored. Before the code freeze the walk was narrowed
+        to judge tilt only. The headline is reported beside it but not judged, and so are six alternatives
+        (hedging only in fearful markets, or closing or rolling the condor at the trigger) that were chosen
+        after seeing studies on the same weeks.</li>
+      <li><strong>The bar.</strong> Tilt only needs a pooled monthly Sharpe of at least 0.5 at the judged
         fill, the same bar and measure as the weekly test. Nothing changes once it starts, and there is no early
-        stop.</li>
+        stop. Three monitors are reported after each week but do not act: a win-rate bound and a drawdown stop
+        from the course, and a breach check designed for this project, which tracks how often the sold strikes
+        are breached.</li>
+      <li><strong>November, before the walk.</strong> The four weeks of November 2026, after the weekly
+        test's window and before the walk, were run once for every version. In the tech selloff, tilt only
+        lost 8.39% and the headline 6.54%, T-bill interest included.</li>
       <li><strong>What one year can say.</strong> With 12 monthly returns, a strategy with no edge still clears
         0.5 about 3 times in 10, and one with a true Sharpe of 1.0 about 7 times in 10. The bar filters out
         clear losers but does not prove an edge.</li>
@@ -217,15 +238,15 @@
 <section class="panel">
   <div class="ph">Tools and skills</div>
   <div class="pb card">
-    <div class="tags"><span>iron condors</span><span>Black-76</span><span>option greeks</span><span>P&amp;L attribution</span><span>delta hedging</span><span>pre-registration</span><span>forward testing</span><span>Python</span><span>LSEG data</span></div>
+    <div class="tags"><span>iron condors</span><span>Black-76</span><span>option greeks</span><span>P&amp;L attribution</span><span>delta hedging</span><span>pre-registration</span><span>forward testing</span><span>forecast evaluation</span><span>Python</span><span>LSEG data</span></div>
   </div>
 </section>
 
 <p class="reach">For further details or the full analysis, please reach out.</p>
 
 <footer>
-  Course strategy project, algorithmic trading, Fall 2026. Option data from LSEG. Forward walk not started
-  as of November 25, 2026.
+  Course strategy project, algorithmic trading, Fall 2026. Option data from LSEG. Forward walk started
+  Nov 30, 2026, with no week scored as of the class page's Dec 3 update.
 </footer>
 
 </div>
